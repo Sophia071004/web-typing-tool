@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打字注入测试页</title>
+<style>
+  body { font-family: "Microsoft YaHei UI", sans-serif; margin: 40px; color: #222; }
+  h2 { margin-bottom: 4px; }
+  .tip { color: #666; margin-bottom: 18px; }
+  textarea, input[type=text] {
+    width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px;
+    border: 1px solid #bbb; border-radius: 6px;
+  }
+  textarea { height: 120px; }
+  .row { margin: 16px 0; }
+  .label { font-weight: 600; margin-bottom: 6px; }
+  .stat { font-family: Consolas, monospace; color: #0a5; }
+  #log { background: #111; color: #0f0; padding: 12px; border-radius: 6px;
+         height: 180px; overflow: auto; font-family: Consolas, monospace; font-size: 12px; }
+</style>
+</head>
+<body>
+  <h2>打字注入测试页</h2>
+  <p class="tip">可直接在下面输入，查看输入事件。测试逐字输入时，请先在 Windows 上启动工具，再在倒计时内点中任意输入框。</p>
+  <p><a href="https://github.com/Sophia071004/web-typing-tool/raw/refs/heads/main/web-typing-tool.zip">下载 Windows 工具（ZIP）</a>
+     · <a href="https://github.com/Sophia071004/web-typing-tool">查看源码与使用说明</a></p>
+
+  <div class="row">
+    <div class="label">单行输入框（测试普通 input）</div>
+    <input type="text" id="in1" placeholder="点这里，然后开始打字">
+    <div class="stat" id="stat1">value 长度：0</div>
+  </div>
+
+  <div class="row">
+    <div class="label">多行文本域（测试 textarea 与换行）</div>
+    <textarea id="in2" placeholder="点这里，然后开始打字"></textarea>
+    <div class="stat" id="stat2">value 长度：0</div>
+  </div>
+
+  <div class="row">
+    <div class="label">输入事件日志</div>
+    <div id="log"></div>
+  </div>
+
+  <script>
+    const log = document.getElementById('log');
+    function addLog(msg) {
+      const t = new Date().toLocaleTimeString('zh-CN', {hour12: false});
+      const line = document.createElement('div');
+      line.textContent = '[' + t + '] ' + msg;
+      log.appendChild(line);
+      log.scrollTop = log.scrollHeight;
+    }
+    function bind(el, stat) {
+      let n = 0;
+      const update = () => { stat.textContent = 'value 长度：' + el.value.length; };
+      el.addEventListener('input', e => {
+        n++;
+        update();
+        addLog(el.id + ' input #' + n + ' type=' + e.inputType +
+               ' data=' + JSON.stringify(e.data) + ' value=' + JSON.stringify(el.value));
+      });
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === 'Tab' || e.key === 'Backspace') {
+          addLog(el.id + ' keydown key=' + e.key);
+        }
+      });
+    }
+    bind(document.getElementById('in1'), document.getElementById('stat1'));
+    bind(document.getElementById('in2'), document.getElementById('stat2'));
+    addLog('页面已就绪');
+  </script>
+</body>
+</html>
